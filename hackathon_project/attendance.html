@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - ProTrek</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #004c97;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .hero {
+            background-color: #003366;
+            color: white;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin: 0 0 10px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .content {
+            padding: 20px;
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        .content h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, select, textarea, button {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #004c97;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #003366;
+        }
+
+        footer {
+            background-color: #003366;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">ProTrek</div>
+    </header>
+    <main>
+        <section class="hero">
+            <h1>Attendance Management</h1>
+            <p>Record and track attendance efficiently with our intuitive tools.</p>
+        </section>
+        <section class="content">
+            <h2>Submit Attendance</h2>
+            <form id="attendanceForm">
+                <label for="employeeId">Employee:</label>
+                <select id="employeeId" name="employeeId" required>
+                    <option value="" disabled selected>-- Select Employee --</option>
+                    <!-- Employee options will be populated dynamically -->
+                </select>
+
+                <label for="date">Date:</label>
+                <input type="date" id="date" name="date" required>
+
+                <label for="timeIn">Time In:</label>
+                <input type="time" id="timeIn" name="timeIn" required>
+
+                <label for="timeOut">Time Out:</label>
+                <input type="time" id="timeOut" name="timeOut" required>
+
+                <label for="comments">Comments:</label>
+                <textarea id="comments" name="comments" placeholder="Optional"></textarea>
+
+                <button type="submit">Submit Attendance</button>
+            </form>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 ProTrek. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Fetch employees and populate the dropdown
+        async function fetchEmployees() {
+            try {
+                const response = await fetch("http://localhost:3000/api/employees"); // Update with your backend endpoint
+                if (response.ok) {
+                    const employees = await response.json();
+                    const employeeSelect = document.getElementById("employeeId");
+
+                    employees.forEach(employee => {
+                        const option = document.createElement("option");
+                        option.value = employee._id; // Use employee _id as the value
+                        option.textContent = employee.name; // Use employee name as the label
+                        employeeSelect.appendChild(option);
+                    });
+                } else {
+                    console.error("Failed to fetch employees:", response.statusText);
+                    alert("Error fetching employee data.");
+                }
+            } catch (error) {
+                console.error("Error fetching employees:", error);
+                alert("Failed to load employee data.");
+            }
+        }
+
+        // Call fetchEmployees when the page loads
+        document.addEventListener("DOMContentLoaded", fetchEmployees);
+
+        // Handle form submission
+        document.getElementById("attendanceForm").addEventListener("submit", async function (event) {
+            event.preventDefault(); // Prevent form submission refresh
+
+            // Get form data
+            const employeeId = document.getElementById("employeeId").value;
+            const date = document.getElementById("date").value;
+            const timeIn = document.getElementById("timeIn").value;
+            const timeOut = document.getElementById("timeOut").value;
+            const comments = document.getElementById("comments").value;
+
+            // Payload
+            const attendanceData = {
+                employeeId,
+                date,
+                timeIn,
+                timeOut,
+                comments,
+            };
+
+            try {
+                // Make POST request to the backend API
+                const response = await fetch("http://localhost:3000/api/attendance", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(attendanceData),
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert(result.message); // Display success message
+                    document.getElementById("attendanceForm").reset(); // Clear the form
+                } else {
+                    const error = await response.json();
+                    alert(`Error: ${error.message}`);
+                }
+            } catch (error) {
+                alert("Failed to submit attendance. Please try again later.");
+                console.error("Error submitting attendance:", error);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Entry - ProTrek</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #004c97;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 20px;
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        .content h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, textarea, button {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #004c97;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #003366;
+        }
+
+        footer {
+            background-color: #003366;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">ProTrek</div>
+    </header>
+    <main>
+        <section class="content">
+            <h2>Employee Entry Form</h2>
+            <form id="employeeForm">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" placeholder="Enter Full Name" required>
+
+                <label for="employeeId">Employee ID:</label>
+                <input type="text" id="employeeId" name="employeeId" placeholder="Unique Employee ID" required>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="example@protrek.com" required>
+
+                <label for="department">Department:</label>
+                <input type="text" id="department" name="department" placeholder="Enter Department" required>
+
+                <label for="designation">Designation:</label>
+                <input type="text" id="designation" name="designation" placeholder="Enter Job Title" required>
+
+                <label for="joiningDate">Joining Date:</label>
+                <input type="date" id="joiningDate" name="joiningDate" required>
+
+                <label for="contactNumber">Contact Number:</label>
+                <input type="tel" id="contactNumber" name="contactNumber" placeholder="Enter Contact Number" required>
+
+                <label for="address">Address:</label>
+                <textarea id="address" name="address" placeholder="Enter Residential Address (Optional)"></textarea>
+
+                <button type="submit">Add Employee</button>
+            </form>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 ProTrek. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        document.getElementById("employeeForm").addEventListener("submit", async function (event) {
+            event.preventDefault(); // Prevent form submission refresh
+
+            // Get form data
+            const name = document.getElementById("name").value;
+            const employeeId = document.getElementById("employeeId").value;
+            const email = document.getElementById("email").value;
+            const department = document.getElementById("department").value;
+            const designation = document.getElementById("designation").value;
+            const joiningDate = document.getElementById("joiningDate").value;
+            const contactNumber = document.getElementById("contactNumber").value;
+            const address = document.getElementById("address").value;
+
+            // Payload
+            const employeeData = {
+                name,
+                employeeId,
+                email,
+                department,
+                designation,
+                joiningDate,
+                contactNumber,
+                address,
+            };
+
+            try {
+                // Make POST request to the backend API
+                const response = await fetch("http://localhost:3000/api/employees", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(employeeData),
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert(result.message); // Display success message
+                    document.getElementById("employeeForm").reset(); // Clear the form
+                } else {
+                    const error = await response.json();
+                    alert(`Error: ${error.message}`);
+                }
+            } catch (error) {
+                alert("Failed to add employee. Please try again later.");
+                console.error("Error adding employee:", error);
+            }
+        });
+    </script>
+</body>
+</html>
